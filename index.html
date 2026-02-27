@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shoe Business Tracker</title>
+<style>
+  body {font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin:0; padding:20px;}
+  h1 {text-align:center; color:#1f3b4d;}
+  .container {max-width:500px; margin:auto; background:#fff; padding:20px; border-radius:12px; box-shadow:0 4px 8px rgba(0,0,0,0.2);}
+  label {display:block; margin:10px 0 5px;}
+  input[type=number] {width:100%; padding:8px; border-radius:6px; border:1px solid #ccc; margin-bottom:10px;}
+  button {width:100%; padding:12px; background:#1f3b4d; color:white; border:none; border-radius:8px; font-size:16px; cursor:pointer; margin:10px 0;}
+  button:hover {background:#2e5d7d;}
+  .output {background:#eef3f7; padding:15px; border-radius:8px; margin-top:15px;}
+  .output p {margin:8px 0; font-weight:600;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Shoe Business Tracker</h1>
+
+  <label for="buyPrice">Buying Price per Shoe (Ksh)</label>
+  <input type="number" id="buyPrice" value="500">
+
+  <label for="sellPrice">Selling Price per Shoe (Ksh)</label>
+  <input type="number" id="sellPrice" value="1000">
+
+  <label for="pairsSold">Pairs Sold Today</label>
+  <input type="number" id="pairsSold" value="0">
+
+  <label for="currentStock">Current Stock (Pairs)</label>
+  <input type="number" id="currentStock" value="36">
+
+  <button id="calculateBtn">Calculate Today's Profit & Funds</button>
+
+  <div class="output" id="output">
+    <p>Total Profit: Ksh <span id="totalProfit">0</span></p>
+    <p>Daily Profit: Ksh <span id="dailyProfit">0</span></p>
+    <p>Survival Fund (30% of profit): Ksh <span id="survivalFund">0</span></p>
+    <p>Buffer Fund (10% of profit): Ksh <span id="bufferFund">0</span></p>
+    <p>Reinvested in Business (Buying new stock) (60% of profit + cost price): Ksh <span id="reinvestFund">0</span></p>
+    <p>Stock you can buy next: <span id="nextStock">0</span> pairs</p>
+    <p>Current Stock After Sale: <span id="newStock">0</span> pairs</p>
+  </div>
+</div>
+
+<script>
+  // --- Cumulative tracking ---
+  let cumulativeProfit = 0;
+  let cumulativeSurvival = 0;
+  let cumulativeBuffer = 0;
+  let cumulativeReinvested = 0;
+  let currentStock = 36; // default starting stock
+
+  document.getElementById('calculateBtn').addEventListener('click', function() {
+    const buyPrice = parseFloat(document.getElementById('buyPrice').value);
+    const sellPrice = parseFloat(document.getElementById('sellPrice').value);
+    const pairsSold = parseInt(document.getElementById('pairsSold').value);
+    const stock = parseInt(document.getElementById('currentStock').value);
+
+    if (pairsSold > stock) {
+      alert("You cannot sell more than current stock!");
+      return;
+    }
+
+    // Profit calculations
+    const totalCost = buyPrice * pairsSold;
+    const totalRevenue = sellPrice * pairsSold;
+    const dailyProfit = totalRevenue - totalCost;
+
+    const reinvest = totalCost + dailyProfit * 0.6; // 60% of profit back to business
+    const survival = dailyProfit * 0.3; // 30% survival
+    const buffer = dailyProfit * 0.1; // 10% buffer
+
+    // Update cumulative totals
+    cumulativeProfit += dailyProfit;
+    cumulativeSurvival += survival;
+    cumulativeBuffer += buffer;
+    cumulativeReinvested += reinvest;
+
+    // Update stock
+    currentStock = stock - pairsSold + Math.floor(reinvest / buyPrice); // stock after sale + new stock from reinvestment
+    const nextStock = Math.floor(reinvest / buyPrice);
+
+    // Display outputs
+    document.getElementById('dailyProfit').innerText = dailyProfit.toFixed(2);
+    document.getElementById('totalProfit').innerText = cumulativeProfit.toFixed(2);
+    document.getElementById('survivalFund').innerText = cumulativeSurvival.toFixed(2);
+    document.getElementById('bufferFund').innerText = cumulativeBuffer.toFixed(2);
+    document.getElementById('reinvestFund').innerText = cumulativeReinvested.toFixed(2);
+    document.getElementById('nextStock').innerText = nextStock;
+    document.getElementById('newStock').innerText = currentStock;
+
+    // Update stock input for next day
+    document.getElementById('currentStock').value = currentStock;
+    document.getElementById('pairsSold').value = 0;
+  });
+</script>
+</body>
+</html>
